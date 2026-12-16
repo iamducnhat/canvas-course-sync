@@ -1,80 +1,68 @@
 # Canvas Course Sync
-![macOS](https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white)
 
-A lightweight, zero-setup macOS AI agent skill for syncing Instructure Canvas courses into a durable, git-backed directory.
+Did the deadline move? Sync your Canvas courses to a local Git repository and compare the latest assignment with the version you saw last time.
 
-This tool uses your Canvas API token to fetch course data (assignments, announcements, pages, quizzes, modules, and files) and normalizes it into JSON files. It generates a Markdown report of changes after each sync and optionally commits the state to a local git repository. This provides a clean, auditable history of your course updates without missing or duplicating notices.
+The **Interface critique** deadline moved from **March 12 to March 15**. Here’s the Git diff for this sample assignment.
 
-## Features
-
-- **Comprehensive Data Sync:** Fetches active courses, assignments (and full details), announcements, modules, pages, quizzes, and files.
-- **Git-Backed Auditing:** Automatically initializes a git repository and commits changes upon each successful sync, ensuring a permanent audit trail.
-- **Change Detection:** Uses content hashing to determine exactly what is new or modified.
-- **Reporting:** Generates a human-readable Markdown report (`_changes/latest.md`) summarizing what changed.
-- **On-Demand Syncing:** Built to be run exactly when you need to know "what's new", fetching the latest state directly from Canvas.
-- **Turnitin Lite (Optional):** Evaluate your documents for plagiarism and AI-generation offline using Apple Intelligence before submitting them.
-- **DeepSeek Integration (Optional):** Forward assignment details and prompts to DeepSeek for advanced AI reasoning, while the AI agent handles the API navigation.
-
-## Prerequisites
-
-- macOS (Intel or Apple Silicon).
-- A Canvas LMS instance (e.g., `https://canvas.instructure.com`).
-- A personal Canvas API Token.
-
-## Zero-Setup Installation (For Non-Technical Users)
-
-This tool is designed to be fully automated by your AI assistant. **You do not need to download, install, or run any commands manually!**
-
-1. Tell your AI assistant: *"Sync my Canvas please."*
-2. Provide your **Canvas Domain** and **Canvas API Token** when the AI agent asks for them.
-3. Sit back and relax! 
-
-**Behind the Scenes:** The AI agent will automatically detect if the syncing engine is missing. If so, it downloads the pre-compiled standalone binary directly from this repository's [Releases](https://github.com/iamducnhat/canvas-course-sync/releases) page, securely encrypts your token using your machine's hardware MAC address, and runs the sync.
-
-*For advanced users: If you want to run it manually without an AI assistant, you can download the binary from the Releases page, run `chmod +x sync_canvas`, and execute it via Terminal.*
-
-## Output Structure
-
-The tool outputs a normalized directory structure:
-
-```text
-my-canvas-data/
-  _changes/
-    latest.md                  # Summary report of what changed during the last sync
-    sync-YYYYMMDD-HHMMSS.md    # Historical sync reports
-  _state/
-    snapshot_index.json        # Internal hash index for change detection
-  courses/
-    <course-id>/
-      course.json              # Course details and syllabus
-      assignments.json
-      assignments/             # Detailed JSON for individual assignments
-      announcements.json
-      pages.json
-      pages/                   # Detailed JSON for individual pages
-      quizzes.json
-      files.json
-      files/                   # Downloaded binary files
-      modules.json
-      modules/                 # Detailed module items
-  index.json                   # Top-level index of synced courses
+```diff
+-    "due_at": "2027-03-12T17:00:00Z",
++    "due_at": "2027-03-15T17:00:00Z",
 ```
 
-### Turnitin Lite (Optional Plagiarism Detection)
+<details>
+<summary>See the change in the sync report</summary>
 
-If you are using an Apple Silicon Mac running macOS 15.0 or later, the AI agent can use **Turnitin Lite** to evaluate your documents for plagiarism and AI-generation before you submit them to Canvas. The logic for this tool is managed in a separate repository: **[iamducnhat/turnitin-lite](https://github.com/iamducnhat/turnitin-lite)**.
-This tool queries the **OpenAlex Database** for real academic plagiarism checks and uses native Apple Intelligence (FoundationModels) to estimate AI probability.
+This excerpt comes from a sync with fictional course data. Open `_changes/latest.md` to see the same fields for your courses.
 
-**Zero-Setup Turnitin Lite Usage:**
-1. Tell your AI assistant: *"Check this file for me before submission."*
-2. The AI agent will automatically verify your hardware compatibility.
-3. If you approve, the AI agent will download and execute the `turnitin-lite` engine locally (v2.0.0), providing you with a detailed match report, overall AI probability score, and granular sentence-level analysis (highlighting suspicious sentences as low, mid, or high).
+```text
+## Changed
 
-### DeepSeek Integration (Optional)
+- [assignment] Design Systems: Interface critique | due 2027-03-15T17:00:00Z | updated 2027-03-02T10:00:00Z
+  Previous: Interface critique | due 2027-03-12T17:00:00Z | updated 2027-03-01T09:00:00Z
+```
 
-If you prefer to use DeepSeek for reasoning (e.g., outlining assignments), this skill can route prompts to it. However, the DeepSeek logic is managed in a separate, dedicated repository to keep this tool focused on Canvas: **[iamducnhat/deepseek4free](https://github.com/iamducnhat/deepseek4free)**.
+</details>
 
-**Zero-Setup DeepSeek Usage:**
-1. Just tell your AI assistant: *"Ask deepseek to outline assignment X for me"*.
-2. Provide your DeepSeek token (`userToken` from chat.deepseek.com) to the AI agent when asked.
-3. The AI agent will automatically download the `ask_deepseek` binary from the [iamducnhat/deepseek4free](https://github.com/iamducnhat/deepseek4free) repository in the background and execute the prompt for you!
+## Run a sync
+
+Use Python 3.10 or newer and Git. The [sync script](scripts/sync_canvas.py) uses the Python standard library. You need a Canvas API token and your institution’s Canvas URL.
+
+From a checkout of this repository, replace `https://canvas.example.edu` with your school’s address and run the following in Bash or Zsh. Enter the token at the hidden prompt. The parentheses keep the variable local to this run.
+
+```bash
+(
+  set -e
+  CANVAS_API_TOKEN=$(python3 -c 'import getpass; print(getpass.getpass("Canvas API token: "))')
+  test -n "$CANVAS_API_TOKEN"
+  export CANVAS_API_TOKEN
+  python3 scripts/sync_canvas.py \
+    --base-url https://canvas.example.edu \
+    --out ../canvas-mirror
+)
+```
+
+Use a dedicated, private output folder. By default the script initializes Git there and commits the contents, which may include grades, submissions and group membership. Keep tokens outside that folder. You can also use `--token-file` with a file only you can read.
+
+## Check what changed
+
+The first run records a baseline. Run the same command again to compare assignments, announcements, discussions, modules, pages, quizzes and file metadata with the previous snapshot.
+
+```bash
+cat ../canvas-mirror/_changes/latest.md
+git -C ../canvas-mirror log --oneline
+git -C ../canvas-mirror show --stat HEAD
+```
+
+Earlier reports live in `_changes/sync-*.md`. Course data lives in `courses/<course-id>/`. A sync can create a commit for the report alone, even when the course content is unchanged.
+
+| To do this | Add this flag |
+| --- | --- |
+| Limit the sync to one or more courses | `--course-id 101` once per course |
+| Download the files as well as their metadata | `--download-files` |
+| Write the snapshot without committing it | `--no-commit` |
+
+The [sync reference](references/canvas_sync_reference.md) lists the endpoints and output files. Run `python3 scripts/sync_canvas.py --help` for all options.
+
+## Using an agent
+
+The [Codex skill](SKILL.md) and [plugin](plugins/canvas-course-sync) describe the agent workflow. The sync above reads course data. Separate submission and discussion commands can post to Canvas, and optional integrations can send content to other services. Review the destination and content before using those features.
