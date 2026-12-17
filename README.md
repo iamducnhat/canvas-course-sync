@@ -1,27 +1,22 @@
 # Canvas Course Sync
 
-Did the deadline move? Sync your Canvas courses to a local Git repository and compare the latest assignment with the version you saw last time.
+Canvas Course Sync saves assignments, course pages and announcements in a local folder your AI assistant can read. You can ask for help with a class without pasting the same material into every chat.
 
-The **Interface critique** deadline moved from **March 12 to March 15**. Here’s the Git diff for this sample assignment.
+## Ask your AI assistant
 
-```diff
--    "due_at": "2027-03-12T17:00:00Z",
-+    "due_at": "2027-03-15T17:00:00Z",
-```
+[Sync your courses](#run-a-sync), then open the output folder in an AI assistant that can read local files. Here’s an example with a fictional design class.
 
-<details>
-<summary>See the change in the sync report</summary>
+> **You**
+>
+> What should I bring to the next critique? Check the brief and any announcements.
+>
+> **Assistant**
+>
+> Print both interface sketches before class. The brief asks for two, and Monday’s announcement says you’ll pin them up for discussion.
 
-This excerpt comes from a sync with fictional course data. Open `_changes/latest.md` to see the same fields for your courses.
+For help planning your week, try “I have two hours tonight. Across all my courses, what should I work on first?” Sync again before asking about recent changes. Check `_changes/latest.md` for any warnings about missing course data.
 
-```text
-## Changed
-
-- [assignment] Design Systems: Interface critique | due 2027-03-15T17:00:00Z | updated 2027-03-02T10:00:00Z
-  Previous: Interface critique | due 2027-03-12T17:00:00Z | updated 2027-03-01T09:00:00Z
-```
-
-</details>
+The [Codex skill](SKILL.md) and [macOS plugin](plugins/canvas-course-sync) let an assistant run the sync for you. The Python command below also works on its own.
 
 ## Run a sync
 
@@ -63,6 +58,20 @@ Earlier reports live in `_changes/sync-*.md`. Course data lives in `courses/<cou
 
 The [sync reference](references/canvas_sync_reference.md) lists the endpoints and output files. Run `python3 scripts/sync_canvas.py --help` for all options.
 
-## Using an agent
+<details>
+<summary>Sample report for a deadline change</summary>
 
-The [Codex skill](SKILL.md) and [plugin](plugins/canvas-course-sync) describe the agent workflow. The sync above reads course data. Separate submission and discussion commands can post to Canvas, and optional integrations can send content to other services. Review the destination and content before using those features.
+In this fictional course, the instructor moved the critique deadline from March 12 to March 15.
+
+```text
+## Changed
+
+- [assignment] Design Systems: Interface critique | due 2027-03-15T17:00:00Z | updated 2027-03-02T10:00:00Z
+  Previous: Interface critique | due 2027-03-12T17:00:00Z | updated 2027-03-01T09:00:00Z
+```
+
+</details>
+
+## What gets shared
+
+The sync command reads from Canvas and writes to the folder you choose. Check which course files you share with your assistant. Separate submission and discussion commands can post to Canvas, and optional integrations can send content to other services.

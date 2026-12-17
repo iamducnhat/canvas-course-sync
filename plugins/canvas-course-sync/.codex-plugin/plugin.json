@@ -1,7 +1,7 @@
 {
   "name": "canvas-course-sync",
   "version": "1.1.0+codex.20260619201425",
-  "description": "Sync Instructure Canvas courses on macOS: assignments, announcements, due dates, files, modules, discussions, groups, and course changes for students.",
+  "description": "Sync Canvas coursework to a local folder so an AI assistant can help you study and plan your week.",
   "author": {
     "name": "Nguyen Duc Nhat",
     "email": "iamducnhat@gmail.com",
@@ -23,8 +23,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Canvas Course Sync for Students (macOS)",
-    "shortDescription": "Sync Canvas assignments, due dates, announcements, and files on macOS.",
-    "longDescription": "Canvas Course Sync for Students (macOS) helps students sync Instructure Canvas course data into a local git-backed folder: assignments, due dates, announcements, discussions, modules, pages, files, groups, and course changes. It asks for the Canvas domain URL and API token/key before first use, saves the token securely, summarizes updates on demand or on the first day of each month, and can optionally run local Turnitin Lite checks before submission. This plugin is for macOS users only.",
+    "shortDescription": "Use your Canvas coursework to plan and study with AI.",
+    "longDescription": "Ask your AI assistant what to prepare for class or which assignments to start this week. The macOS plugin syncs Canvas assignments, announcements and course pages to a local folder the assistant can read. You can also download course files, review changes since the last sync and run optional Turnitin Lite checks.",
     "developerName": "Nguyen Duc Nhat",
     "category": "Education",
     "websiteURL": "https://github.com/iamducnhat/canvas-course-sync",
